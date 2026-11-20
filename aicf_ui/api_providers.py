@@ -124,7 +124,7 @@ class APIProviderStore:
         复用仓库既有的 infra.store.sqlite.SqliteStore 与 topic_manager 的建表风格。
         """
         if self._secrets is None:
-            from infra.store.sqlite import SqliteStore
+            from aicf.infra.store.sqlite import SqliteStore
 
             store = SqliteStore(str(self.secrets_db_path))
             conn = store.get_connection()

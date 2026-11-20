@@ -29,8 +29,8 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from infra.orchestrator import LlamaServerConfig
-from infra.orchestrator.bonsai import (
+from aicf.infra.orchestrator import LlamaServerConfig
+from aicf.infra.orchestrator.bonsai import (
     BIN_SUBDIRS,
     DEFAULT_DEMO_DIR,
     BonsaiModel,

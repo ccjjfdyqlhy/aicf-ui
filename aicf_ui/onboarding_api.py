@@ -316,8 +316,8 @@ def _schedule_fields(body: dict) -> dict:
 
 def _register_local_model(eng: Any, body: dict) -> Any:
     """注册一个本地引擎模型（llama.cpp / Strata）。返回 dict 或错误 JSONResponse。"""
-    from infra.orchestrator.llamacpp import LlamaServerConfig
-    from infra.orchestrator.strata import StrataEngineConfig
+    from aicf.infra.orchestrator.llamacpp import LlamaServerConfig
+    from aicf.infra.orchestrator.strata import StrataEngineConfig
 
     name = str(body.get("name") or "").strip()
     if not name:

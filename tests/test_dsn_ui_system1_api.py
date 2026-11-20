@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from aicf_ui import system1_api  # noqa: E402
-from infra.decision.client import DecisionUnavailable, RawDecision  # noqa: E402
+from aicf.infra.decision.client import DecisionUnavailable, RawDecision  # noqa: E402
 
 
 class _StubLauncher:

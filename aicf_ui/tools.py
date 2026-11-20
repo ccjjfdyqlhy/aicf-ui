@@ -14,9 +14,9 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-from harness.tools.base import ToolRegistry
-from harness.tools.toolbox import ToolboxManager, RegistryIndexSource
-from harness.tools.standard import ToolDeps, install_standard_tools
+from aicf.harness.tools.base import ToolRegistry
+from aicf.harness.tools.toolbox import ToolboxManager, RegistryIndexSource
+from aicf.harness.tools.standard import ToolDeps, install_standard_tools
 
 logger = logging.getLogger("DSNUITools")
 

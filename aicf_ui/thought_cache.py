@@ -779,7 +779,7 @@ class ThoughtCacheService:
         """在工作线程里同步调用蒸馏模型。"""
         if self.orchestrator is None:
             raise RuntimeError("orchestrator 不可用，无法运行思路蒸馏")
-        from infra.orchestrator import ChatMessage
+        from aicf.infra.orchestrator import ChatMessage
 
         messages = [ChatMessage.system(_DISTILL_SYSTEM), ChatMessage.user(prompt)]
         resp = self.orchestrator.invoke(

@@ -16,18 +16,18 @@ from aicf_ui.config import API_MODE_PASSTHROUGH
 from aicf_ui.emotion import DSNUIEmotionEngine, EmotionalState
 from aicf_ui.tools import DSNUIToolCoordinator
 from aicf_ui.topic_manager import DSNUITopicContextManager, DSNUITopicStore
-from harness.agent.loop import AgentLoop, StreamEvent
-from harness.agent.adapters import NativeToolCallAdapter
-from infra.orchestrator.base import content_shape, count_image_parts
-from infra.orchestrator import (
+from aicf.harness.agent.loop import AgentLoop, StreamEvent
+from aicf.harness.agent.adapters import NativeToolCallAdapter
+from aicf.infra.orchestrator.base import content_shape, count_image_parts
+from aicf.infra.orchestrator import (
     ChatMessage,
     ChatResponse,
     IChatClient,
     ModelOrchestrator,
     ToolCall,
 )
-from harness.personality import PersonalitySystemV3
-from infra.store.sqlite import SqliteStore
+from aicf.harness.personality import PersonalitySystemV3
+from aicf.infra.store.sqlite import SqliteStore
 
 from aicf_ui.logging_setup import log_exception
 

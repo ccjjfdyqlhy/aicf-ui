@@ -35,7 +35,7 @@ import logging
 import socket
 from pathlib import Path
 
-from infra.orchestrator import (
+from aicf.infra.orchestrator import (
     ModelSourceType,
     StrataEngineConfig,
     build_engine_config,

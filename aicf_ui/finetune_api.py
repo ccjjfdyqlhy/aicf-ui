@@ -52,8 +52,8 @@ def get_manager():
     global _manager
     with _manager_lock:
         if _manager is None:
-            from infra.finetune.runner import FinetuneManager
-            from infra.finetune.store import FinetuneStore
+            from aicf.infra.finetune.runner import FinetuneManager
+            from aicf.infra.finetune.store import FinetuneStore
 
             root = Path(DEFAULT_ROOT).expanduser()
             root.mkdir(parents=True, exist_ok=True)
@@ -106,7 +106,7 @@ def _to_api_error(exc: Exception) -> FinetuneAPIError:
     503 = 环境不可用（训练解释器/torch/CUDA 缺失）；
     500 = 其它 finetune 域异常。非域异常原样上抛（记日志后走框架默认 500）。
     """
-    from infra.finetune.base import EnvironmentUnavailable, FinetuneError, SpecError
+    from aicf.infra.finetune.base import EnvironmentUnavailable, FinetuneError, SpecError
 
     if isinstance(exc, (SpecError, TypeError, ValueError)):
         status = 400
@@ -138,7 +138,7 @@ def register_finetune_routes(app: FastAPI) -> None:
     @app.get("/api/finetune/env")
     async def finetune_env():
         """训练环境体检（子进程探针，可能要几秒）。"""
-        from infra.finetune.env import environment
+        from aicf.infra.finetune.env import environment
 
         try:
             report = await asyncio.to_thread(environment)
@@ -156,7 +156,7 @@ def register_finetune_routes(app: FastAPI) -> None:
     async def finetune_devices():
         """DeviceGate 的占用情况：空闲卡、被谁占了。"""
         try:
-            from infra.orchestrator.scheduler import ModelScheduler
+            from aicf.infra.orchestrator.scheduler import ModelScheduler
 
             gate = ModelScheduler.get_instance().device_gate
             return {
@@ -219,7 +219,7 @@ def register_finetune_routes(app: FastAPI) -> None:
         body 是 TrainSpec 的子集（缺省值由 infra 层补齐）。
         非法参数在**提交前**就被拦住，不会浪费一次 GPU 作业。
         """
-        from infra.finetune.base import TrainSpec
+        from aicf.infra.finetune.base import TrainSpec
 
         try:
             body = await request.json()

@@ -81,15 +81,15 @@ from typing import Any, Optional
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from harness.decisions.core import (
+from aicf.harness.decisions.core import (
     DecisionError,
     DecisionRequest,
     build_messages,
     interpret,
 )
-from infra.decision.backends import orchestrator_decision_client
-from infra.decision.client import DecisionUnavailable
-from infra.decision.jev import scan_jev_models
+from aicf.infra.decision.backends import orchestrator_decision_client
+from aicf.infra.decision.client import DecisionUnavailable
+from aicf.infra.decision.jev import scan_jev_models
 
 logger = logging.getLogger("DSNUISystem1")
 

@@ -41,7 +41,7 @@ import uvicorn
 
 from aicf_ui.config import API_MODES, UIConfig
 from aicf_ui.engine import DSNUIEngine
-from infra.orchestrator.base import content_shape, count_image_parts
+from aicf.infra.orchestrator.base import content_shape, count_image_parts
 from aicf_ui.stream_sessions import registry as stream_registry
 from aicf_ui.logging_setup import (
     get_request_id,
@@ -50,8 +50,8 @@ from aicf_ui.logging_setup import (
     set_request_id,
     setup_logging,
 )
-from infra.orchestrator import ChatMessage, LlamaServerConfig, ModelSourceType
-from infra.webutil import realpath_under, root_prefix
+from aicf.infra.orchestrator import ChatMessage, LlamaServerConfig, ModelSourceType
+from aicf.infra.webutil import realpath_under, root_prefix
 
 logger = logging.getLogger("DSNUIServer")
 
@@ -279,7 +279,7 @@ def _probe_server_modalities(model_name: str, spec) -> Optional[dict]:
     if not base_url:
         return None
     try:
-        from infra.orchestrator.base import local_probe_session
+        from aicf.infra.orchestrator.base import local_probe_session
         headers = {}
         api_key = getattr(spec, "api_key", None)
         if api_key:
@@ -319,7 +319,7 @@ def _lmstudio_vision(spec) -> Optional[bool]:
     if not _endpoint_reachable(base_url):
         return None
     try:
-        from infra.orchestrator.base import local_probe_session
+        from aicf.infra.orchestrator.base import local_probe_session
         resp = local_probe_session().get(
             f"{base_url.rstrip('/')}/props",
             params={"model": target},
@@ -2614,7 +2614,7 @@ def create_app(engine: Optional[DSNUIEngine] = None) -> FastAPI:
         model = _require_local_model(model)
         spec = engine.orchestrator._specs[model]
         if spec.strata_config is not None:
-            from infra.orchestrator import StrataEngineConfig
+            from aicf.infra.orchestrator import StrataEngineConfig
             try:
                 fresh = StrataEngineConfig.load(spec.strata_config.resolved_config_path())
             except (OSError, ValueError) as e:

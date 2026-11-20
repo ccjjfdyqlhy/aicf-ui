@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from aicf_ui.engine import DSNUIEngine
 from aicf_ui.server import create_app
-from infra.orchestrator import ChatResponse, ModelOrchestrator
+from aicf.infra.orchestrator import ChatResponse, ModelOrchestrator
 
 
 @pytest.fixture

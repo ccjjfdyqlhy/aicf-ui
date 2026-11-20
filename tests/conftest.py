@@ -56,7 +56,7 @@ def _isolate_repo_state(monkeypatch):
     finally:
         # 1) 清理进程级单例，避免用例之间串味
         try:
-            from infra.orchestrator import ModelOrchestrator
+            from aicf.infra.orchestrator import ModelOrchestrator
 
             ModelOrchestrator.reset_instance()
         except Exception:  # noqa: BLE001 - 未导入该模块时无需清理
@@ -67,7 +67,7 @@ def _isolate_repo_state(monkeypatch):
         #    _cleanup_active_launchers() 会在 pytest 关闭输出流之后再去 stop()
         #    它们——既刷出一串 "Logging error"，又会对着永不退出的 mock 空等超时。
         try:
-            from infra.orchestrator import local_engine
+            from aicf.infra.orchestrator import local_engine
 
             for launcher in list(local_engine._ACTIVE_LAUNCHERS):
                 local_engine._ACTIVE_LAUNCHERS.discard(launcher)
@@ -82,6 +82,6 @@ def _isolate_repo_state(monkeypatch):
 @pytest.fixture
 def stub_client():
     """开箱可用的确定性模型客户端（离线测试用）。"""
-    from infra.orchestrator import ChatResponse, StubChatClient
+    from aicf.infra.orchestrator import ChatResponse, StubChatClient
 
     return StubChatClient(responses=[ChatResponse(content="固定回复")])

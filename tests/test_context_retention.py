@@ -14,8 +14,8 @@ from __future__ import annotations
 import pytest
 
 from aicf_ui.topic_manager import DSNUITopicContextManager
-from harness.context_assembly import ContextBudget
-from infra.orchestrator import ChatMessage
+from aicf.harness.context_assembly import ContextBudget
+from aicf.infra.orchestrator import ChatMessage
 
 
 KEY_MESSAGE = "刚刚问的那个关键问题"

@@ -15,8 +15,8 @@ from __future__ import annotations
 from aicf_ui.agent import extract_last_user_turn
 from aicf_ui.integration_api import openai_content_to_parts
 from aicf_ui.topic_manager import DSNUITopicContextManager
-from infra.orchestrator.base import count_image_parts
-from infra.orchestrator.local_chat import OpenAICompatChat
+from aicf.infra.orchestrator.base import count_image_parts
+from aicf.infra.orchestrator.local_chat import OpenAICompatChat
 
 IMG = "data:image/png;base64," + "A" * 512
 

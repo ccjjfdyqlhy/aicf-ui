@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
-from harness.context_assembly import (
+from aicf.harness.context_assembly import (
     ContextBudget,
     ContextSegment,
     PRIORITY_ACTIVE,
@@ -25,9 +25,9 @@ from harness.context_assembly import (
     SegmentedContextAssembler,
 )
 from aicf_ui.logging_setup import log_exception
-from infra.orchestrator import ChatMessage
-from infra.orchestrator.base import content_shape, count_image_parts
-from infra.store.sqlite import SqliteStore
+from aicf.infra.orchestrator import ChatMessage
+from aicf.infra.orchestrator.base import content_shape, count_image_parts
+from aicf.infra.store.sqlite import SqliteStore
 
 logger = logging.getLogger("DSNUITopicManager")
 

@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from aicf_ui.agent import DSNUIAgentCoordinator
 from aicf_ui.config import UIConfig
-from infra.orchestrator import (
+from aicf.infra.orchestrator import (
     ChatMessage,
     ChatResponse,
     LlamaServerConfig,

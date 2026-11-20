@@ -44,7 +44,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from infra.decision.jev import (
+from aicf.infra.decision.jev import (
     DEFAULT_CTX_SIZE,
     DEFAULT_MODEL_ROOT,
     DEFAULT_PORT,
