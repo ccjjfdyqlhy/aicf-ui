@@ -75,6 +75,7 @@ def server():
     finally:
         httpd.shutdown()
         httpd.server_close()
+        thread.join(timeout=1.0)
 
 
 def _client(httpd) -> OpenAICompatChat:

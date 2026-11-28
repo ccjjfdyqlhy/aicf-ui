@@ -166,37 +166,37 @@ def test_dashboard_overview_vram_attribution_and_cross_app_models(tmp_path, monk
         patch.object(dashboard_api, "_scan_running_aicf_processes", return_value={}),
     ):
         app = create_app()
-        client = TestClient(app)
-        resp = client.get("/api/dashboard/overview")
-        assert resp.status_code == 200
-        body = resp.json()
+        with TestClient(app) as client:
+            resp = client.get("/api/dashboard/overview")
+            assert resp.status_code == 200
+            body = resp.json()
 
-        # 验证 GPU 显存组分剖析
-        assert len(body["gpus"]) == 1
-        gpu0 = body["gpus"][0]
-        seg_names = {s["name"]: s for s in gpu0["segments"]}
-        assert seg_names["bonsai-27b"]["app"] == "dsn_study"
-        assert seg_names["bonsai-27b"]["used_mb"] == 6000.0
-        assert seg_names["GPT-SoVITS 语音合成"]["app"] == "dsn_study"
-        assert seg_names["GPT-SoVITS 语音合成"]["used_mb"] == 2000.0
-        assert seg_names["Xorg"]["category"] == "system"
-        # 未归因差额 8200 - (6000 + 2000 + 150) = 50 MiB
-        assert gpu0["unaccounted_mb"] == 50.0
+            # 验证 GPU 显存组分剖析
+            assert len(body["gpus"]) == 1
+            gpu0 = body["gpus"][0]
+            seg_names = {s["name"]: s for s in gpu0["segments"]}
+            assert seg_names["bonsai-27b"]["app"] == "dsn_study"
+            assert seg_names["bonsai-27b"]["used_mb"] == 6000.0
+            assert seg_names["GPT-SoVITS 语音合成"]["app"] == "dsn_study"
+            assert seg_names["GPT-SoVITS 语音合成"]["used_mb"] == 2000.0
+            assert seg_names["Xorg"]["category"] == "system"
+            # 未归因差额 8200 - (6000 + 2000 + 150) = 50 MiB
+            assert gpu0["unaccounted_mb"] == 50.0
 
-        # 验证跨 App 模型追踪（含实测显存反哺）
-        tracked = {m["name"]: m for m in body["models"]}
-        assert "bonsai-27b" in tracked
-        assert tracked["bonsai-27b"]["app"] == "dsn_study"
-        assert tracked["bonsai-27b"]["vram_used_mb"] == 6000.0
-        assert tracked["bonsai-27b"]["gpu_indices"] == [0]
+            # 验证跨 App 模型追踪（含实测显存反哺）
+            tracked = {m["name"]: m for m in body["models"]}
+            assert "bonsai-27b" in tracked
+            assert tracked["bonsai-27b"]["app"] == "dsn_study"
+            assert tracked["bonsai-27b"]["vram_used_mb"] == 6000.0
+            assert tracked["bonsai-27b"]["gpu_indices"] == [0]
 
-        # 验证外周服务实测显存
-        periphs = {r["name"]: r for r in body["peripherals"]}
-        assert periphs["tts"]["vram_used_mb"] == 2000.0
+            # 验证外周服务实测显存
+            periphs = {r["name"]: r for r in body["peripherals"]}
+            assert periphs["tts"]["vram_used_mb"] == 2000.0
 
-        # 验证 /api/system/resources 也附带了显存组分
-        res_resp = client.get("/api/system/resources")
-        assert res_resp.status_code == 200
-        assert res_resp.json()["summary"] if "summary" in res_resp.json() else True
+            # 验证 /api/system/resources 也附带了显存组分
+            res_resp = client.get("/api/system/resources")
+            assert res_resp.status_code == 200
+            assert res_resp.json()["summary"] if "summary" in res_resp.json() else True
 
     dashboard_api._gpu_proc_cache = None
