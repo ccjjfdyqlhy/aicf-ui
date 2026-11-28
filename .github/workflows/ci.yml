@@ -24,7 +24,7 @@ jobs:
           # 1.0 发布后改为：pip install "aicf-core>=1.0,<2"
           pip install "aicf-core @ git+https://github.com/ccjjfdyqlhy/aicf-core.git"
           pip install -e .
-          pip install pytest
+          pip install pytest pytest-asyncio httpx
 
       - name: Test
         run: python -m pytest -q tests/
