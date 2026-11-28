@@ -774,9 +774,72 @@ def create_app(engine: Optional[DSNUIEngine] = None) -> FastAPI:
 
         prune_task = asyncio.create_task(_prune_loop())
         logger.info("流会话清理任务已启动")
+        _heartbeat = None
+        try:
+            from aicf.infra.observability.instances import AppHeartbeat
+
+            def _ui_snapshot() -> dict:
+                models = []
+                peripherals = []
+                try:
+                    orch = engine.orchestrator.status()
+                    for m in orch.get("models", []):
+                        entry = dict(m)
+                        is_api = entry.get("source_type") == "api_openai"
+                        entry["is_api_model"] = is_api
+                        entry["always_ready"] = is_api
+                        if is_api:
+                            try:
+                                spec = engine.orchestrator.get_model_spec(entry.get("name"))
+                                entry["provider_label"] = getattr(spec, "provider_label", None)
+                            except Exception:
+                                pass
+                        models.append(entry)
+                except Exception:
+                    pass
+                pool = getattr(engine, "resource_pool", None)
+                if pool is not None:
+                    try:
+                        peripherals = list(pool.list_resources() or [])
+                    except Exception:
+                        pass
+                log_file = ""
+                try:
+                    from aicf_ui.logging_setup import get_log_file
+                    log_file = str(get_log_file() or "")
+                except Exception:
+                    pass
+                return {
+                    "models": models,
+                    "peripherals": peripherals,
+                    "stats": {
+                        "active_streams": stream_registry.active_count()
+                        if hasattr(stream_registry, "active_count") else 0,
+                    },
+                    "extra": {"log_file": log_file} if log_file else {},
+                }
+
+            _ui_port = int(getattr(UIConfig, "PORT", 8888))
+            _ui_host = str(getattr(UIConfig, "HOST", "0.0.0.0"))
+            _heartbeat = AppHeartbeat(
+                app="dsn_ui",
+                display_name="DSN UI 控制台",
+                mode="web",
+                host=_ui_host,
+                port=_ui_port,
+                url=f"http://127.0.0.1:{_ui_port}",
+                snapshot_fn=_ui_snapshot,
+            ).start()
+        except Exception as e:  # noqa: BLE001
+            logger.debug("AppHeartbeat 启动跳过: %s", e)
         try:
             yield
         finally:
+            if _heartbeat is not None:
+                try:
+                    _heartbeat.stop()
+                except Exception:
+                    pass
             prune_task.cancel()
             try:
                 await prune_task
@@ -2285,6 +2348,30 @@ def create_app(engine: Optional[DSNUIEngine] = None) -> FastAPI:
             data["kv_offload_disabled"] = engine.orchestrator.get_kv_offload_disabled()
             # 外周资源池（ASR / TTS）与任务槽状态，供「外周任务槽」卡片。
             data["peripherals"] = _peripheral_status()
+            # 叠加进程级显存组分剖析与跨 App 概览（失败静默，绝不影响原资源接口）
+            try:
+                from aicf_ui.dashboard_api import collect_dashboard_overview
+                ov = collect_dashboard_overview(
+                    engine,
+                    ui_port=int(getattr(UIConfig, "PORT", 8888)),
+                    ui_host=str(getattr(UIConfig, "HOST", "0.0.0.0")),
+                    stream_registry=stream_registry,
+                    record_history=True,
+                )
+                if ov.get("gpus") and data.get("gpus"):
+                    by_idx = {int(g["index"]): g for g in ov["gpus"]}
+                    for g in data["gpus"]:
+                        det = by_idx.get(int(g["index"]))
+                        if det:
+                            g["segments"] = det.get("segments", [])
+                            g["by_app"] = det.get("by_app", [])
+                            g["processes"] = det.get("processes", [])
+                            g["attributed_mb"] = det.get("attributed_mb", 0.0)
+                            g["unaccounted_mb"] = det.get("unaccounted_mb", 0.0)
+                data["apps_summary"] = ov.get("summary", {})
+                data["cross_app_models"] = ov.get("models", [])
+            except Exception as _e:  # noqa: BLE001
+                logger.debug("附加显存组分失败（忽略）: %s", _e)
             return data
 
         return await asyncio.to_thread(_collect)
@@ -3022,6 +3109,21 @@ def create_app(engine: Optional[DSNUIEngine] = None) -> FastAPI:
         logger.info("微调工坊 API 已启用: /api/finetune/*")
     except Exception as e:  # noqa: BLE001
         log_exception(logger, "挂载微调工坊 API 失败", e)
+
+    # ── 9.14 全景仪表盘 API（跨 App 部署 / GPU 显存组分 / 模型追踪）──
+    try:
+        from aicf_ui.dashboard_api import register_dashboard_routes
+
+        register_dashboard_routes(
+            app,
+            engine,
+            ui_port=int(getattr(UIConfig, "PORT", 8888)),
+            ui_host=str(getattr(UIConfig, "HOST", "0.0.0.0")),
+            stream_registry=stream_registry,
+        )
+        logger.info("全景仪表盘 API 已启用: /api/dashboard/*")
+    except Exception as e:  # noqa: BLE001
+        log_exception(logger, "挂载全景仪表盘 API 失败", e)
 
     # ── 10. 静态资源与 SPA 路由 ──
 
